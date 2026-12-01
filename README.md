@@ -1,250 +1,88 @@
-# Smart Invoice + GST Tool India
+# Smart Invoice + GST Tool
 
-Production-ready full-stack invoicing and GST management app for Indian freelancers, agencies, and small businesses.
+A full-stack invoicing and GST management application for Indian freelancers and small businesses. The project demonstrates invoice workflows, tax-aware calculations, PDF generation, reporting, role-based access, and a client-facing invoice portal.
 
-![Dashboard Preview](docs/images/dashboard.png)
+> **Development demonstration:** This repository is prepared as a portfolio and local development example. It is not production-ready. The current dependency audit reports unresolved security advisories; review and address them before any production deployment. Never use the included demo credentials or placeholder secrets in a shared or public environment.
 
-## Highlights
+![Smart Invoice dashboard](docs/images/dashboard.png)
 
-- Multi-user account system with admin-controlled permissions
-- Per-user company profile, logo, authorized signature, invoice prefix, and numbering
-- GST invoice creation with intrastate CGST/SGST and interstate IGST support
-- Professional Zoho-style PDF invoices
-- PDF preview before download
-- Payment recording with receipt PDF generation
-- Client master and product/service master
-- Invoice workflow: draft, sent, paid, partially paid, overdue, void
-- Search and filters by invoice number, client, status, and dates
-- GST Excel reports with CGST, SGST, IGST, and summary sheets
-- Email invoice PDF through SMTP
-- Full backup, restore, Excel export, and JSON export
-- Invoice audit history for create, edit, payment, void, clone, and delete activity
-- Dashboard charts for revenue, GST, paid/unpaid status, top clients, and overdue invoices
-- CSV/Excel import for client and product/service masters
-- Recurring invoice UI with client/product selection and due-run generation
-- Payment reminder settings, custom reminder templates, scheduler hook, and reminder history
-- Secure public client portal links for invoice view/download and payment-proof upload
-- Client portal link expiry/revoke, client messages, payment timeline, and proof review
-- Invoice attachments for work proof, PO documents, payment receipts, and supporting files
-- Admin overview with registration toggle, activity, login security events, job logs, portal links, uploads, user totals, and storage usage
-- OpenAPI JSON and API docs at `/api/docs`
-- Automated backend regression tests with pytest
-- Playwright frontend E2E tests for login/register, invoice creation, invoice detail actions, and client portal
-- YAML-based configuration
-- Docker setup for local deployment
-- SQLite today, with SQLAlchemy migration scaffold for PostgreSQL/MySQL
-- Demo data seeding for portfolio screenshots and local testing
-- Estimate/quotation and expense tracking APIs
+## Screenshots
 
-## Example Screens
+| Dashboard | Invoice list |
+|---|---|
+| ![Dashboard](docs/images/dashboard.png) | ![Invoice list](docs/images/invoice-list.png) |
 
-### Invoice PDF
+| Invoice editor | Payment tracking |
+|---|---|
+| ![Invoice editor](docs/images/invoice-form.png) | ![Payment tracking](docs/images/invoice-payment-tracking.png) |
 
-![Invoice Preview](docs/images/invoice-pdf-preview.png)
+| Invoice PDF | GST reports |
+|---|---|
+| ![Invoice PDF](docs/images/invoice-pdf-preview.png) | ![GST report, recurring invoices, and reminders](docs/images/reports-recurring-reminders.png) |
 
-### Users and Permissions
+More screens: [client portal](docs/images/client-portal.png), [company settings](docs/images/company-settings.png), and [users and permissions](docs/images/users-admin.png).
 
-![Users Preview](docs/images/users-admin.png)
+Screenshots use sample/demo data. Replace it with non-sensitive demo data before capturing new images or sharing a live instance.
 
-Screenshots can be regenerated after starting backend and frontend:
+## Features
 
-```powershell
-cd frontend/gst-gem-main
-npm install
-cd ../..
-node docs/capture-screenshots.mjs
-```
+- Create and manage invoices with intrastate CGST/SGST or interstate IGST calculations.
+- Preview and download invoice PDFs; record payments and download receipt PDFs.
+- Manage clients, products/services, estimates, expenses, and recurring invoice profiles.
+- Track invoice status, audit history, payment reminders, and client portal messages/payment proof.
+- Generate GST reports and export data to Excel/JSON; create and restore backups.
+- Configure company details, logo, signature, invoice numbering, and user permissions.
+- Expose API documentation at `/api/docs` and OpenAPI JSON at `/api/docs/openapi.json`.
 
-## Tech Stack
+Email, scheduled reminders, S3-compatible storage, and public client links require configuration. PostgreSQL, MySQL, and MongoDB are not active database adapters; the current application uses SQLite.
 
-### Backend
+## Technology
 
-- Python 3.10+
-- Flask
-- SQLite
-- Pandas
-- ReportLab
-- OpenPyXL
-- PyYAML
-- SQLAlchemy scaffold for future PostgreSQL/MySQL migration
+- **Frontend:** React 19, TypeScript, TanStack Router/Start and Query, Vite, Tailwind CSS, Radix UI.
+- **Backend:** Python, Flask, SQLite (`sqlite3`), Flask-CORS.
+- **Documents and reports:** ReportLab, Pandas, OpenPyXL.
+- **Other:** YAML configuration, optional APScheduler, Docker Compose, pytest, Playwright.
 
-### Frontend
+## Run locally
 
-- React
-- TanStack Router
-- TanStack Query
-- Vite
-- Tailwind-style component system
-- Lucide icons
+Prerequisites: Python 3.10+ and Node.js 22.12+ with npm. The locked TanStack Start dependencies require Node 22.12 or newer.
 
-## Architecture
-
-```mermaid
-flowchart LR
-    A[React + Vite Frontend] -->|Bearer token + JSON API| B[Flask API]
-    B --> C[(SQLite today)]
-    B --> D[ReportLab PDF invoices]
-    B --> E[Pandas + OpenPyXL reports]
-    B --> F[Local/S3-compatible storage]
-    B --> G[SMTP email workflows]
-    H[APScheduler jobs] --> B
-```
-
-PostgreSQL is tracked as the next major backend migration. The config and SQLAlchemy adapter scaffold already exist, but the active repository layer still uses `sqlite3`.
-
-## Project Structure
-
-```text
-smart-invoice/
-|-- backend/
-|   |-- app.py
-|   |-- config.yaml
-|   |-- config.production.yaml
-|   |-- database/
-|   |-- models/
-|   |-- routes/
-|   |-- services/
-|   |-- tests/
-|   |-- utils/
-|   |-- outputs/
-|   `-- requirements.txt
-|-- frontend/
-|   `-- gst-gem-main/
-|       |-- src/
-|       |-- package.json
-|       `-- vite.config.ts
-|-- docs/
-|   |-- DEPLOYMENT.md
-|   `-- images/
-|-- .github/workflows/ci.yml
-|-- docker-compose.yml
-|-- LICENSE
-`-- README.md
-```
-
-## Quick Start
-
-### Backend
+### 1. Start the API
 
 ```powershell
 cd backend
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Backend runs at:
+The API starts at `http://localhost:5000`; check `http://localhost:5000/api/health`. On first start, the backend creates its SQLite database and tables under `backend/database/` and seeds the configured admin account.
 
-```text
-http://localhost:5000
-```
+The local development login defaults to `admin` / `admin123`. These are public development defaults; change them before using any shared or deployed instance. For configuration, copy `backend/.env.example` as a reference and set variables in your shell or hosting environment. The backend does not automatically load a `.env` file.
 
-Health check:
+### 2. Start the web app
 
-```text
-http://localhost:5000/api/health
-```
-
-### Frontend
+In another PowerShell window, from the repository root:
 
 ```powershell
 cd frontend/gst-gem-main
-npm install
+Copy-Item .env.example .env
+npm ci
 npm run dev
 ```
 
-Frontend uses:
+Open the local URL printed by Vite (normally `http://localhost:5173`). `.env.example` points the frontend at `http://localhost:5000/api`; change `VITE_API_BASE` if the API uses another address. Vite reads the frontend `.env` file automatically.
 
-```text
-VITE_API_BASE=http://localhost:5000/api
-```
+### Demo data
 
-Set this in `frontend/gst-gem-main/.env` for another backend URL.
-
-## Default Login
-
-```text
-username: admin
-password: admin123
-```
-
-## Seed Demo Data
-
-For a polished local demo with company settings, clients, products, invoices, an estimate, expenses, a recurring profile, and generated invoice PDFs:
+To populate the local database with the included sample company, clients, products, invoices, estimate, expenses, and recurring profile, stop the backend and run this from the repository root:
 
 ```powershell
 python backend/scripts/seed_demo.py --reset
 ```
 
-Then start the backend and frontend normally.
-
-Change this before deployment:
-
-```yaml
-auth:
-  admin_username: admin
-  admin_password: change-this-password
-  admin_email: admin@example.com
-```
-
-## Multi-User Behavior
-
-- Normal users see only their own invoices, clients, products, dashboard, GST reports, and company settings.
-- Admins can see all users' invoices, clients, and products.
-- Admins can manage user roles and permissions from the Users page.
-- Each user has a separate company profile, logo, signature, invoice prefix, and numbering series.
-- User A and User B can both have `INV-0001` because invoice numbering is scoped per user.
-
-## Permissions
-
-Admins can control:
-
-- User active/inactive state
-- Role: `admin` or `user`
-- Create invoice permission
-- Manage company permission
-- Export data permission
-
-## Configuration
-
-Runtime settings are centralized in:
-
-```text
-backend/config.yaml
-backend/config.py
-backend/.env.example
-```
-
-Important environment overrides:
-
-```text
-APP_HOST=0.0.0.0
-APP_PORT=5000
-APP_DEBUG=false
-SECRET_KEY=change-this-secret-key
-AUTH_ENABLED=true
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=change-this-password
-DATABASE_ENGINE=sqlite
-SQLITE_DATABASE_PATH=database/db.sqlite3
-```
-
-## Email Setup
-
-Email is disabled by default. To enable invoice email sending:
-
-```yaml
-email:
-  enabled: true
-  smtp_host: smtp.gmail.com
-  smtp_port: 587
-  use_tls: true
-  username: your@email.com
-  password: your-app-password
-  from_email: your@email.com
-  from_name: Smart Invoice
-```
-
-For Gmail, use an app password.
+`--reset` replaces the local demo database. Do not use it against data you need to keep.
 
 ## Docker
 
@@ -252,190 +90,37 @@ For Gmail, use an app password.
 docker compose up --build
 ```
 
-Services:
+The frontend is served at `http://localhost:3000` and the API at `http://localhost:5000`. The compose file contains placeholder development secrets; replace them before exposing this setup beyond a private local machine.
 
-```text
-Backend:  http://localhost:5000
-Frontend: http://localhost:3000
-```
-
-Before production use, change:
-
-```text
-ADMIN_PASSWORD
-SECRET_KEY
-cors.origins
-email settings
-```
-
-## API Overview
-
-```text
-POST            /api/auth/login
-GET             /api/auth/me
-POST            /api/auth/register
-POST            /api/auth/forgot-password
-POST            /api/auth/reset-password
-POST            /api/auth/verify-email
-POST            /api/auth/change-password
-
-GET             /api/users
-PUT             /api/users/<id>
-GET             /api/users/admin/overview
-PUT             /api/users/admin/settings
-
-GET/POST        /api/invoices
-GET/PUT/DELETE  /api/invoices/<id>
-GET             /api/invoices/<id>/audit
-GET             /api/invoices/next-number
-GET             /api/invoices/<id>/pdf
-POST            /api/invoices/<id>/email
-POST            /api/invoices/<id>/void
-POST            /api/invoices/<id>/clone
-POST            /api/invoices/<id>/payments
-GET             /api/invoices/<id>/payments/<payment_id>/receipt
-
-GET/POST        /api/estimates
-GET/PUT/DELETE  /api/estimates/<id>
-POST            /api/estimates/<id>/convert
-
-GET/POST        /api/expenses
-GET/PUT/DELETE  /api/expenses/<id>
-
-GET/POST        /api/clients
-POST            /api/clients/import
-GET/PUT/DELETE  /api/clients/<id>
-
-GET/POST        /api/products
-POST            /api/products/import
-GET/PUT/DELETE  /api/products/<id>
-
-GET/POST        /api/recurring-invoices
-PUT/DELETE      /api/recurring-invoices/<id>
-POST            /api/recurring-invoices/run-due
-
-GET             /api/reminders/payments
-POST            /api/reminders/payments/send
-GET/PUT         /api/reminders/settings
-POST            /api/reminders/run-auto
-GET             /api/jobs
-POST            /api/jobs/run
-
-POST            /api/invoices/<id>/public-link
-DELETE          /api/invoices/<id>/public-link
-POST            /api/invoices/<id>/attachments
-POST            /api/invoices/<id>/payment-proof/review
-GET             /api/portal/<token>
-GET             /api/portal/<token>/pdf
-POST            /api/portal/<token>/payment-proof
-POST            /api/portal/<token>/message
-
-GET/POST        /api/company
-POST            /api/company/logo
-POST            /api/company/signature
-
-GET             /api/dashboard/summary
-GET             /api/dashboard/analytics
-GET             /api/reports/gst?month=5&year=2026
-GET             /api/backups/export
-POST            /api/backups/restore
-GET             /api/exports/data?format=xlsx
-GET             /api/exports/data?format=json
-GET             /api/config/public
-GET             /api/docs
-GET             /api/docs/openapi.json
-GET             /api/health
-```
-
-## Database
-
-Current active adapter:
-
-```text
-SQLite
-```
-
-The app includes configuration profiles and dependencies for:
-
-- SQLite
-- PostgreSQL
-- MySQL
-- MongoDB
-
-SQLite is the current working adapter because the model layer uses Python `sqlite3`. PostgreSQL/MySQL configuration is ready, but the repository layer still needs to be moved to SQLAlchemy before those engines can be activated safely:
-
-```text
-backend/database/sqlalchemy_adapter.py
-backend/database/MIGRATION.md
-```
-
-## Data Export and Backup
-
-Available from the Reports page:
-
-- GST Excel report
-- Full Excel export
-- Full JSON export
-- Full backup zip
-- Backup restore
-
-Runtime outputs are intentionally ignored from Git:
-
-```text
-backend/database/db.sqlite3
-backend/outputs/
-```
-
-## Verification Checklist
-
-Automated backend tests:
+## Tests and build
 
 ```powershell
 python -m pytest backend/tests
-```
-
-Frontend production build:
-
-```powershell
 cd frontend/gst-gem-main
+npm run typecheck
+npm run lint
 npm run build
 ```
 
-Frontend E2E tests:
+The browser end-to-end suite is `npm run test:e2e` and requires Playwright Chromium. See [Deployment Guide](docs/DEPLOYMENT.md) for hosting notes.
 
-```powershell
-cd frontend/gst-gem-main
-npx playwright install chromium
-npm run test:e2e
+## Repository layout
+
+```text
+backend/                  Flask API, SQLite models, services, and tests
+frontend/gst-gem-main/    React/TypeScript application
+docs/images/              Portfolio screenshots
+docs/DEPLOYMENT.md        Deployment configuration notes
+docker-compose.yml        Local container setup
 ```
 
-- Login as admin
-- Create a new user
-- Confirm admin can change permissions
-- Login as the new user
-- Set company profile and invoice prefix
-- Create invoice with GST
-- Preview invoice PDF
-- Download invoice PDF
-- Record payment
-- Download receipt PDF
-- Generate GST report
-- Export Excel/JSON data
-- Download backup zip
+## Security and deployment notes
 
-## Production Notes
+- Never use the default admin password or placeholder `SECRET_KEY` in a shared deployment.
+- Keep real `.env` files, database files, uploads, generated output, and backups out of Git.
+- Email and production CORS settings require explicit configuration.
+- SQLite is the active adapter. The SQLAlchemy adapter is a migration scaffold; other database engine settings are not currently supported by the application.
 
-- Use a strong `SECRET_KEY`
-- Change admin password immediately
-- Disable open registration if public access is not intended
-- Configure exact CORS origins
-- Use HTTPS in production
-- Enable scheduler jobs with `SCHEDULER_ENABLED=true` only after SMTP and company/client email data are configured
-- Configure `MAX_UPLOAD_MB`, login lockout, and rate limit settings for your deployment
-- Prefer PostgreSQL for hosted multi-user deployment after migrating the repository layer from `sqlite3` to SQLAlchemy
-- Do not commit SQLite database, generated PDFs, uploaded logos, or backup zips
-- Revoke and rotate any GitHub or SMTP token that was accidentally printed or shared
+## License
 
-## Developer Signature
-
-Developed by [Bhumin Paladiya](https://www.linkedin.com/in/bhumin-paladiya).
+See [LICENSE](LICENSE).

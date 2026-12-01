@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from typing import Any
+from xml.sax.saxutils import escape
 
 from flask import send_file
 from reportlab.lib import colors
@@ -276,7 +277,7 @@ def _draw_items(pdf: canvas.Canvas, invoice: dict[str, Any]) -> float:
     table_w = RIGHT - LEFT
     start_y = PAGE_HEIGHT - 124 * mm
     bottom_margin = 78 * mm
-    col_widths = [10 * mm, 90 * mm, 18 * mm, 22 * mm, 20 * mm, table_w - (10 + 90 + 18 + 22 + 20) * mm]
+    col_widths = [8 * mm, 72 * mm, 13 * mm, 25 * mm, 22 * mm, table_w - (8 + 72 + 13 + 25 + 22) * mm]
     item_style = ParagraphStyle(
         "InvoiceItem",
         fontName="Helvetica-Bold",
@@ -301,11 +302,11 @@ def _draw_items(pdf: canvas.Canvas, invoice: dict[str, Any]) -> float:
             meta_parts.append(f"HSN/SAC: {_clean(item.get('hsn_sac'))}")
         if float(item.get("gst_rate", 0)):
             meta_parts.append(f"GST: {float(item.get('gst_rate', 0)):g}%")
-        body = Paragraph(_clean(item.get("item_name", "")), item_style).getPlainText()
-        meta = "<br/>".join(meta_parts)
-        html = body.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        body = escape(_clean(item.get("item_name", "")))
+        meta = "<br/>".join(escape(part) for part in meta_parts)
+        html = body
         if meta:
-            html += "<br/><font name='Helvetica' size='7.8' color='#666666'>" + meta.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") + "</font>"
+            html += "<br/><font name='Helvetica' size='7.8' color='#666666'>" + meta + "</font>"
         return Paragraph(html, item_style)
 
     rows: list[list[Any]] = [["#", "Item & Description", "Qty", "Rate", "GST", "Amount"]]

@@ -5,28 +5,36 @@ __pycache__/
 .venv/
 venv/
 
-# Backend runtime data
-backend/database/*.sqlite3
+# Runtime databases, uploads, generated reports, and backups
+backend/database/*.sqlite*
 backend/database/*.db
-backend/outputs/
-!backend/outputs/
-!backend/outputs/.gitkeep
 backend/outputs/*
 !backend/outputs/.gitkeep
 
-# Environment / secrets
+# Local environment and secret files. Keep example templates tracked.
 .env
-*.local
+.env.*
+!.env.example
 backend/.env
+backend/.env.*
+!backend/.env.example
 frontend/gst-gem-main/.env
+frontend/gst-gem-main/.env.*
+!frontend/gst-gem-main/.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+config.bat
 
 # Node / frontend build
-frontend/gst-gem-main/node_modules/
+node_modules/
 frontend/gst-gem-main/dist/
 frontend/gst-gem-main/.tanstack/
 frontend/gst-gem-main/.wrangler/
 
-# Logs and OS
+# Logs and OS/editor files
 *.log
 Thumbs.db
 .DS_Store

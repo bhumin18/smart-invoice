@@ -154,6 +154,15 @@ APP_CONFIG["database"]["engine"] = os.getenv(
 APP_CONFIG["database"]["sqlite"]["path"] = os.getenv(
     "SQLITE_DATABASE_PATH", str(APP_CONFIG["database"]["sqlite"]["path"])
 )
+APP_CONFIG["cors"]["allow_all"] = _env_bool(
+    "CORS_ALLOW_ALL", bool(APP_CONFIG["cors"].get("allow_all", True))
+)
+if os.getenv("CORS_ORIGINS") is not None:
+    APP_CONFIG["cors"]["origins"] = [
+        origin.strip()
+        for origin in os.getenv("CORS_ORIGINS", "").split(",")
+        if origin.strip()
+    ]
 if os.getenv("DATABASE_URL"):
     engine = APP_CONFIG["database"]["engine"]
     if engine in {"postgresql", "mysql"}:

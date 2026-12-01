@@ -184,12 +184,7 @@ function Dashboard() {
                 <XAxis dataKey="month" />
                 <YAxis />
                 <Tooltip formatter={(value) => formatINR(Number(value))} />
-                <Line
-                  type="monotone"
-                  dataKey="revenue"
-                  stroke="hsl(var(--primary))"
-                  strokeWidth={2}
-                />
+                <Line type="monotone" dataKey="revenue" stroke="var(--primary)" strokeWidth={2} />
                 <Line type="monotone" dataKey="gst" stroke="oklch(0.72 0.16 75)" strokeWidth={2} />
               </LineChart>
             </ResponsiveContainer>
@@ -234,7 +229,7 @@ function Dashboard() {
                 <XAxis dataKey="clientName" />
                 <YAxis />
                 <Tooltip formatter={(value) => formatINR(Number(value))} />
-                <Bar dataKey="amount" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="amount" fill="var(--primary)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>

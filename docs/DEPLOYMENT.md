@@ -19,7 +19,7 @@ LOGIN_LOCK_MINUTES=15
 RATE_LIMIT_MAX_REQUESTS=30
 ```
 
-Configure allowed frontend origins in `backend/config.yaml` or with your host-specific environment setup.
+The included Render service selects `backend/config.production.yaml` with `APP_CONFIG_PATH`. Replace its placeholder frontend origin with your deployed frontend URL, or set `CORS_ORIGINS` to a comma-separated list of exact origins. `CORS_ALLOW_ALL=false` is available as an environment override. Do not deploy the development `config.yaml` with `APP_ENV=production`.
 
 ## Backend: Render/Railway/VPS
 

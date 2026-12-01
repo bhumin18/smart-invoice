@@ -9,8 +9,14 @@ services:
     envVars:
       - key: APP_ENV
         value: production
+      - key: APP_CONFIG_PATH
+        value: config.production.yaml
       - key: APP_DEBUG
         value: "false"
+      - key: CORS_ALLOW_ALL
+        value: "false"
+      - key: CORS_ORIGINS
+        value: https://your-frontend-domain.com
       - key: AUTH_ENABLED
         value: "true"
       - key: AUTH_ALLOW_REGISTRATION
